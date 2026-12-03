@@ -212,7 +212,7 @@ class _MyAppState extends State<MyApp> {
       ..showSnackBar(
         SnackBar(
           persist: false,
-          duration: const Duration(seconds: 3),
+          duration: const Duration(seconds: 4),
           content: const Text('Expense deleted'),
           action: SnackBarAction(
             label: 'Undo',
@@ -238,8 +238,8 @@ class _MyAppState extends State<MyApp> {
       ..showSnackBar(
         SnackBar(
           persist: false,
-          duration: const Duration(seconds: 3),
-          content: const Text('Expense deleted'),
+          duration: const Duration(seconds: 4),
+          content: const Text('Income deleted'),
           action: SnackBarAction(
             label: 'Undo',
             onPressed: () async {
