@@ -30,7 +30,7 @@ class _MyAppState extends State<MyApp> {
 
   double spendingLimit = 0;
 
-  final List<String> categories = ['Food', 'Rent', 'Transport', 'Other'];
+  final List<String> categories = ['Food', 'Rent', 'Transport', 'Others'];
 
   final List<ExpenseRecord> expenseRecords = [];
   final List<IncomeRecord> incomeRecords = [];
@@ -82,6 +82,7 @@ class _MyAppState extends State<MyApp> {
 
             await saveIncomeRecords();
           },
+          onDeleteIncome: deleteIncome,
         );
 
       case 2:
@@ -102,6 +103,7 @@ class _MyAppState extends State<MyApp> {
 
             await saveExpenseRecords();
           },
+          onDeleteExpense: deleteExpense,
         );
 
       default:
@@ -197,6 +199,54 @@ class _MyAppState extends State<MyApp> {
     }).toList();
 
     await prefs.setString(expenseRecordsKey, jsonEncode(records));
+  }
+
+  Future<void> deleteExpense(ExpenseRecord record) async {
+    setState(() {
+      expenseRecords.remove(record);
+    });
+    await saveExpenseRecords();
+
+    scaffoldMessengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Expense deleted'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () async {
+              setState(() {
+                expenseRecords.add(record);
+              });
+              await saveExpenseRecords();
+            },
+          ),
+        ),
+      );
+  }
+
+  Future<void> deleteIncome(IncomeRecord record) async {
+    setState(() {
+      incomeRecords.remove(record);
+    });
+    await saveIncomeRecords();
+
+    scaffoldMessengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Income deleted'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () async {
+              setState(() {
+                incomeRecords.add(record);
+              });
+              await saveIncomeRecords();
+            },
+          ),
+        ),
+      );
   }
 
   Future<void> loadRecords() async {

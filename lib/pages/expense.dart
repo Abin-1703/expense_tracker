@@ -10,11 +10,14 @@ class ExpensesPage extends StatefulWidget {
   final void Function(String category, double amount, DateTime date, String note,)
   onAddExpense;
 
+  final void Function(ExpenseRecord record) onDeleteExpense;
+
   const ExpensesPage({
     super.key,
     required this.records,
     required this.categories,
     required this.onAddExpense,
+    required this.onDeleteExpense,
   });
 
   @override
@@ -172,33 +175,53 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   style: TextStyle(color: kMuted, fontSize: 12),
                 ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                GridView.count(
+                  crossAxisCount: 4,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 0.9,
                   children: widget.categories.map((category) {
                     final style = categoryStyle(category);
                     final selected = category == selectedCategory;
 
-                    return ChoiceChip(
-                      avatar: Icon(
-                        style.icon,
-                        size: 18,
-                        color: selected ? Colors.white : style.color,
-                      ),
-                      label: Text(category),
-                      selected: selected,
-                      showCheckmark: false,
-                      selectedColor: kPrimary,
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: kBorder),
-                      labelStyle: TextStyle(
-                        color: selected ? Colors.white : kInk,
-                      ),
-                      onSelected: (_) {
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
                         setState(() {
                           selectedCategory = category;
                         });
                       },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: selected ? kPrimary : Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: selected ? kPrimary : kBorder,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              style.icon,
+                              size: 24,
+                              color: selected ? Colors.white : style.color,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              category,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: selected ? Colors.white : kInk,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     );
                   }).toList(),
                 ),
@@ -272,6 +295,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
               isIncome: false,
               style: categoryStyle(record.category),
               note: record.note,
+              recordId: record,
+              onDelete: () => widget.onDeleteExpense(record),
             );
           }),
       ],

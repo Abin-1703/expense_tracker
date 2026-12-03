@@ -6,12 +6,14 @@ import '../transaction_tile.dart';
 
 class IncomePage extends StatefulWidget {
   final void Function(String source, double amount, DateTime date) onAddIncome;
+  final void Function(IncomeRecord record) onDeleteIncome;
   final List<IncomeRecord> records;
 
   const IncomePage({
     super.key,
     required this.onAddIncome,
     required this.records,
+    required this.onDeleteIncome,
   });
 
   @override
@@ -231,6 +233,8 @@ class _IncomePageState extends State<IncomePage> {
               amount: record.amount,
               isIncome: true,
               style: incomeStyle(record.source),
+              recordId: record,
+              onDelete: () => widget.onDeleteIncome(record),
             );
           }),
       ],
